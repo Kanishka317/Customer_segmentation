@@ -118,6 +118,9 @@ def dashboard():
     conn.close()
     return render_template('dashboard.html', total=total, recents=recents)
 
+# Initialize database tables on server start
+with app.app_context():
+    init_db()
 
 @app.route('/predict', methods=['GET', 'POST'])
 @login_required
