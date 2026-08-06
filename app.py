@@ -8,8 +8,18 @@ import sys
 # Ensure root directory is in Python path for Render
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
+
 from predictor import predict_segment
 from recommendation import get_strategy
+
+# Set absolute directory paths for Render
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+TEMPLATE_DIR = os.path.join(BASE_DIR, 'templates')
+STATIC_DIR = os.path.join(BASE_DIR, 'static')
+
+# Initialize Flask with explicit template and static paths
+app = Flask(__name__, template_folder=TEMPLATE_DIR, static_folder=STATIC_DIR)
+app.secret_key = 'customer_segmentation_secret_key_change_in_production'
 
 app = Flask(__name__)
 app.secret_key = 'customer_segmentation_secret_key_change_in_production'
