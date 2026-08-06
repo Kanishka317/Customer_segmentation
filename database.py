@@ -1,21 +1,20 @@
 import os
 import sqlite3
 
-DB_PATH = os.path.join('instance', 'customer_segmentation.db')
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+INSTANCE_DIR = os.path.join(BASE_DIR, 'instance')
+DB_PATH = os.path.join(INSTANCE_DIR, 'customer_segmentation.db')
 
 def get_db():
-    """Creates a connection to the SQLite database."""
-    os.makedirs('instance', exist_ok=True)
+    os.makedirs(INSTANCE_DIR, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
 def init_db():
-    """Initializes SQLite database tables for users and predictions."""
     conn = get_db()
     cursor = conn.cursor()
     
-    # 1. Predictions Table
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS predictions (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -31,7 +30,6 @@ def init_db():
         )
     ''')
     
-    # 2. Users Table for Authentication
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
