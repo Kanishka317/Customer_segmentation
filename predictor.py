@@ -7,8 +7,8 @@ import numpy as np
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Load pre-trained .pkl files generated from Google Colab
-MODEL_PATH = os.path.join('model', 'model (3).pkl')
-SCALER_PATH = os.path.join('model', 'scaler (4).pkl')
+MODEL_PATH = os.path.join('model', 'model (1).pkl')
+SCALER_PATH = os.path.join('model', 'scaler (2).pkl')
 
 def predict_segment(gender, age, income, spending):
     """
@@ -22,9 +22,9 @@ def predict_segment(gender, age, income, spending):
     features = np.array([[gender_numeric, age, income, spending]])
 
     # 3. Load Colab models and predict
-    if os.path.exists(model (3).pkl) and os.path.exists(scaler (4).pkl):
-        scaler = joblib.load(scaler (4).pkl)
-        model = joblib.load(model (3).pkl)
+    if os.path.exists('model (1).pkl') and os.path.exists('scaler (2).pkl'):
+        scaler = joblib.load('scaler (2).pkl')
+        model = joblib.load('model (1).pkl')
         
         # Scale features using StandardScaler from Colab
         scaled_features = scaler.transform(features)
