@@ -8,8 +8,8 @@ import sys
 # Ensure root directory is in Python path for Render
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from utils.predictor import predict_segment
-from utils.recommendation import get_strategy
+from predictor import predict_segment
+from recommendation import get_strategy
 
 app = Flask(__name__)
 app.secret_key = 'customer_segmentation_secret_key_change_in_production'
