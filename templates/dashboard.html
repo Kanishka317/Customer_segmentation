@@ -109,28 +109,26 @@
                 </thead>
                 <tbody>
                     {% if recent_predictions %}
-                        {% for record in recent_predictions %}
-                        <tr style="border-bottom: 1px solid #f1f5f9;">
-                            <td style="padding: 12px 15px; font-weight: 600; color: #64748b;">#{{ record.id }}</td>
-                            <td style="padding: 12px 15px;">{{ record.gender }}</td>
-                            <td style="padding: 12px 15px;">{{ record.age }} yrs</td>
-                            <td style="padding: 12px 15px;">${{ record.income }}k</td>
-                            <td style="padding: 12px 15px;">{{ record.spending }} / 100</td>
-                            <td style="padding: 12px 15px;">
-                                <span style="background-color: #eff6ff; color: #2563eb; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; font-weight: 600; display: inline-block;">
-                                    {{ record.label if record.label else 'Cluster ' ~ record.cluster }}
-                                </span>
-                            </td>
-                        </tr>
-                        {% endfor %}
+                    {% for record in recent_predictions %}
+                    <tr style="border-bottom: 1px solid #f1f5f9;">
+                        <td style="padding: 12px 15px; font-weight: 600; color: #64748b;">#{{ record.id }}</td>
+                        <td style="padding: 12px 15px;">{{ record.gender }}</td>
+                        <td style="padding: 12px 15px;">{{ record.age }} yrs</td>
+                        <td style="padding: 12px 15px;">${{ record.income }}k</td>
+                        <td style="padding: 12px 15px;">{{ record.spending }} / 100</td>
+                        <td style="padding: 12px 15px;">
+                            <span style="background-color: #eff6ff; color: #2563eb; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; font-weight: 600; display: inline-block;">
+                                {{ record.label if record.label else 'Cluster ' ~ record.cluster }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
                     {% else %}
-                        <tr>
-                            <td colspan="6" style="text-align: center; color: #94a3b8; padding: 40px 15px;">
-                                <i class="bi bi-inbox" style="font-size: 2rem; display: block; margin-bottom: 8px; color: #cbd5e1;"></i>
-                                No customer evaluations recorded in PostgreSQL yet.<br>
-                                Click <strong>New Evaluation</strong> to evaluate your first customer segment!
-                            </td>
-                        </tr>
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: #94a3b8; padding: 40px 15px;">
+                            No customer evaluations recorded yet.
+                        </td>
+                    </tr>
                     {% endif %}
                 </tbody>
             </table>
