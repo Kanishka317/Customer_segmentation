@@ -111,11 +111,25 @@ def logout():
 def dashboard():
     conn = get_db()
     cursor = conn.cursor()
+
+    # 1. Fetch total count of evaluations
     cursor.execute('SELECT COUNT(*) as count FROM predictions')
-    total_evaluations = cursor.fetchone()['count']
+    result = cursor.fetchone()
+    total_evaluations = result['count'] if result else 0
+
+    # 2. Fetch top 5 recent predictions for the dashboard table
+    cursor.execute('SELECT * FROM predictions ORDER BY id DESC LIMIT 5')
+    recent_predictions = cursor.fetchall()
+
     cursor.close()
     conn.close()
-    return render_template('dashboard.html', total_evaluations=total_evaluations)
+
+    # 3. Pass both variables to dashboard.html
+    return render_template(
+        'dashboard.html',
+        total_evaluations=total_evaluations,
+        recent_predictions=recent_predictions
+    )
 
 
 @app.route('/predict', methods=['GET', 'POST'])
@@ -140,7 +154,7 @@ def predict():
             cluster_id = predict_segment(gender, age, income, spending)
             insight = get_strategy(cluster_id)
 
-            # 3. Save prediction history to PostgreSQL (%s for PostgreSQL)
+            # 3. Save prediction history to PostgreSQL (%s syntax)
             conn = get_db()
             cursor = conn.cursor()
             cursor.execute('''
