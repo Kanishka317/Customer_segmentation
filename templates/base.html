@@ -49,6 +49,12 @@
                 </a>
             </li>
             <li>
+            <li>
+                <a href="{{ url_for('about') }}" class="nav-link">
+                    <i class="bi bi-info-circle me-2"></i> 
+                    <span>About</span>
+                </a>
+            </li>
                 <a href="{{ url_for('logout') }}" class="nav-link" style="color: #fca5a5;">
                     <i class="bi bi-box-arrow-right"></i>
                     <span>Logout</span>
@@ -65,12 +71,6 @@
                 <a href="{{ url_for('register') }}" class="nav-link {% if request.endpoint == 'register' %}active{% endif %}">
                     <i class="bi bi-person-plus-fill"></i>
                     <span>Register</span>
-                </a>
-            </li>
-            <li>
-                <a href="{{ url_for('about') }}" class="nav-link">
-                    <i class="bi bi-info-circle me-2"></i> 
-                    <span>About</span>
                 </a>
             </li>
             {% endif %}
