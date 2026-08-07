@@ -17,7 +17,7 @@ from predictor import predict_segment
 from recommendation import get_strategy
 from database import get_db, init_db
 
-# Initialize database tables on server startup
+# Initialize PostgreSQL database tables on startup
 with app.app_context():
     init_db()
 
@@ -51,18 +51,20 @@ def register():
         conn = get_db()
         cursor = conn.cursor()
 
-        # Check if user email already exists
-        cursor.execute('SELECT id FROM users WHERE email = ?', (email,))
+        # Check if user email already exists (%s for PostgreSQL)
+        cursor.execute('SELECT id FROM users WHERE email = %s', (email,))
         if cursor.fetchone():
+            cursor.close()
             conn.close()
             flash('Email address is already registered. Please log in.', 'danger')
             return redirect(url_for('register'))
 
         # Insert new user with hashed password
         hashed_pw = generate_password_hash(password)
-        cursor.execute('INSERT INTO users (fullname, email, password) VALUES (?, ?, ?)',
+        cursor.execute('INSERT INTO users (fullname, email, password) VALUES (%s, %s, %s)',
                        (fullname, email, hashed_pw))
         conn.commit()
+        cursor.close()
         conn.close()
 
         flash('Registration successful! Please log in.', 'success')
@@ -79,8 +81,9 @@ def login():
 
         conn = get_db()
         cursor = conn.cursor()
-        cursor.execute('SELECT * FROM users WHERE email = ?', (email,))
+        cursor.execute('SELECT * FROM users WHERE email = %s', (email,))
         user = cursor.fetchone()
+        cursor.close()
         conn.close()
 
         if user and check_password_hash(user['password'], password):
@@ -110,6 +113,7 @@ def dashboard():
     cursor = conn.cursor()
     cursor.execute('SELECT COUNT(*) as count FROM predictions')
     total_evaluations = cursor.fetchone()['count']
+    cursor.close()
     conn.close()
     return render_template('dashboard.html', total_evaluations=total_evaluations)
 
@@ -136,14 +140,15 @@ def predict():
             cluster_id = predict_segment(gender, age, income, spending)
             insight = get_strategy(cluster_id)
 
-            # 3. Save prediction history to SQLite
+            # 3. Save prediction history to PostgreSQL (%s for PostgreSQL)
             conn = get_db()
             cursor = conn.cursor()
             cursor.execute('''
                 INSERT INTO predictions (gender, age, income, spending, cluster, label, description, recommendation)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
             ''', (gender, age, income, spending, cluster_id, insight['label'], insight['description'], insight['recommendation']))
             conn.commit()
+            cursor.close()
             conn.close()
 
             # 4. Return formatted results
@@ -156,7 +161,6 @@ def predict():
             )
 
         except Exception as e:
-            # Displays exact error on screen inside a banner instead of 500 error page
             flash(f"Error during prediction: {str(e)}", "danger")
             return render_template('predict.html', result=False)
 
@@ -182,6 +186,7 @@ def history():
     cursor = conn.cursor()
     cursor.execute('SELECT * FROM predictions ORDER BY id DESC')
     records = cursor.fetchall()
+    cursor.close()
     conn.close()
     return render_template('history.html', records=records)
 
