@@ -1,68 +1,125 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Customer Analytics Platform{% endblock %}
 
 {% block content %}
-<div class="metrics-grid">
-    <div class="metric-card">
-        <div class="metric-icon-box icon-blue"><i class="bi bi-people-fill"></i></div>
-        <span class="label">Total Evaluations</span>
-        <span class="value value-blue">{{ total }}</span>
-    </div>
-    <div class="metric-card">
-        <div class="metric-icon-box icon-green"><i class="bi bi-diagram-3-fill"></i></div>
-        <span class="label">Total Segments</span>
-        <span class="value value-green">5</span>
-    </div>
-    <div class="metric-card">
-        <div class="metric-icon-box icon-target"><i class="bi bi-cpu-fill"></i></div>
-        <span class="label">ML Algorithm</span>
-        <span class="value value-target" style="font-size: 1.3rem;">K-Means</span>
-    </div>
-    <div class="metric-card">
-        <div class="metric-icon-box icon-red"><i class="bi bi-database-check"></i></div>
-        <span class="label">Database Engine</span>
-        <span class="value value-red" style="font-size: 1.3rem;">SQLite3</span>
-    </div>
-</div>
-
-<div class="content-card">
-    <div class="card-title-group">
-        <i class="bi bi-clock-history" style="color: var(--primary-blue);"></i>
-        <span>Recent Customer Predictions Log</span>
+<div class="container-fluid py-4">
+    <!-- Header Title -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark m-0">Customer Analytics Platform</h2>
     </div>
 
-    <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse; text-align: left;">
-            <thead>
-                <tr style="border-bottom: 2px solid #e2e8f0; color: #64748b;">
-                    <th style="padding: 12px;">ID</th>
-                    <th style="padding: 12px;">Gender</th>
-                    <th style="padding: 12px;">Age</th>
-                    <th style="padding: 12px;">Income</th>
-                    <th style="padding: 12px;">Spending</th>
-                    <th style="padding: 12px;">Cluster Label</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for r in recents %}
-                <tr style="border-bottom: 1px solid #f1f5f9;">
-                    <td style="padding: 12px; font-weight: 600;">#{{ r.id }}</td>
-                    <td style="padding: 12px;">{{ r.gender }}</td>
-                    <td style="padding: 12px;">{{ r.age }}</td>
-                    <td style="padding: 12px;">${{ r.income }}k</td>
-                    <td style="padding: 12px;">{{ r.spending }}</td>
-                    <td style="padding: 12px;">
-                        <span style="background: #eff6ff; color: #2563eb; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: 600;">
-                            {{ r.label }}
-                        </span>
-                    </td>
-                </tr>
-                {% else %}
-                <tr>
-                    <td colspan="6" style="padding: 20px; text-align: center; color: #94a3b8;">No predictions recorded in SQLite yet.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <!-- Flash Messages (Welcome message / Alerts) -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm mb-4" role="alert">
+                    <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Analytics Stat Cards Row -->
+    <div class="row g-4 mb-4">
+        <!-- Total Evaluations Card -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-3 me-3">
+                        <i class="bi bi-people-fill fs-4"></i>
+                    </div>
+                    <div>
+                        <span class="text-muted fw-semibold small">Total Evaluations</span>
+                        <h2 class="fw-bold text-dark m-0 mt-1">{{ total_evaluations }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Segments Card -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="p-3 bg-success bg-opacity-10 text-success rounded-3 me-3">
+                        <i class="bi bi-diagram-3-fill fs-4"></i>
+                    </div>
+                    <div>
+                        <span class="text-muted fw-semibold small">Total Segments</span>
+                        <h2 class="fw-bold text-success m-0 mt-1">5</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ML Algorithm Card -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="p-3 bg-info bg-opacity-10 text-info rounded-3 me-3">
+                        <i class="bi bi-cpu-fill fs-4"></i>
+                    </div>
+                    <div>
+                        <span class="text-muted fw-semibold small">ML Algorithm</span>
+                        <h2 class="fw-bold text-dark m-0 mt-1">K-Means</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Predictions Log Section -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold text-dark m-0">
+                <i class="bi bi-clock-history text-primary me-2"></i>Recent Customer Predictions Log
+            </h5>
+            <a href="{{ url_for('predict') }}" class="btn btn-primary btn-sm rounded-pill px-3">
+                <i class="bi bi-plus-circle me-1"></i> New Evaluation
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col" class="py-3">ID</th>
+                        <th scope="col" class="py-3">Gender</th>
+                        <th scope="col" class="py-3">Age</th>
+                        <th scope="col" class="py-3">Annual Income ($k)</th>
+                        <th scope="col" class="py-3">Spending Score</th>
+                        <th scope="col" class="py-3">Segment Label</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if recent_predictions %}
+                        {% for record in recent_predictions %}
+                        <tr>
+                            <td class="fw-bold text-secondary">#{{ record.id }}</td>
+                            <td>{{ record.gender }}</td>
+                            <td>{{ record.age }} yrs</td>
+                            <td>${{ record.income }}k</td>
+                            <td>{{ record.spending }} / 100</td>
+                            <td>
+                                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">
+                                    {{ record.label if record.label else 'Cluster ' ~ record.cluster }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-5">
+                                <i class="bi bi-inbox fs-2 text-secondary d-block mb-2"></i>
+                                No customer evaluations recorded in PostgreSQL yet.<br>
+                                Click <strong>New Evaluation</strong> to evaluate your first customer segment!
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 {% endblock %}
